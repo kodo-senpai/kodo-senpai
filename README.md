@@ -3,11 +3,13 @@
   <img src="./banner.gif" width="100%" alt="Anime Banner" />
   <br/><br/>
 
-  <!-- Big Lightning "founder @CollabU" Spotlight -->
-  <img src="https://capsule-render.vercel.app/api?type=rect&color=0:090d16,50:881337,100:090d16&height=115&text=%E2%9A%A1%20founder%20@CollabU%20%E2%9A%A1&fontSize=42&fontColor=fde047&fontAlignY=63&animation=twinkling" width="100%" alt="Founder @CollabU Lightning Banner" />
-  <br/>
+  <!-- Founder @CollabU GIF Spotlight -->
+  <img src="./founder.gif" width="85%" alt="Founder @CollabU" />
+  <br/><br/>
+
+  <!-- Typing Effect -->
   <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=900&size=34&pause=900&color=FDE047&background=090D1600&center=true&vCenter=true&width=760&lines=%E2%9A%A1+founder+%40CollabU+%E2%9A%A1;%E2%9A%A1%E2%9A%A1+founder+%40CollabU+%E2%9A%A1;AI+and+Data+Science+Undergrad+%E2%9A%A1;Building+Data+Pipelines%2C+Web+%26+3D+Apps" alt="Founder CollabU Lightning Typing" />
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=23&pause=1000&color=FDA4AF&background=090D1600&center=true&vCenter=true&width=700&lines=Hey%2C+I'm+Priyanshu+(kodo-senpai)!+%E2%9C%A8;AI+and+Data+Science+Undergrad;Building+Data+Pipelines%2C+Web+%26+3D+Worlds" alt="Typing SVG" />
   </a>
   <br/><br/>
 
