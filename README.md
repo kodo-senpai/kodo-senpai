@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/hero.svg" width="100%" alt="Priyanshu, kodo-senpai — AI and data science undergrad">
+  <img src="assets/hero-drift.gif" width="100%" alt="Priyanshu, kodo-senpai — a crimson hypercar drifting on a wet neon street behind my name, rendered in three.js and anime.js">
 </div>
 
 # Priyanshu · kodo-senpai
@@ -18,6 +18,14 @@ I'm a curious kid who builds AI tools, web worlds and small open-source fixes. R
 [kodo-senpai.github.io/port.folio ↗](https://kodo-senpai.github.io/port.folio/) · [CollabU ↗](https://collabu-orpin.vercel.app)
 
 <br clear="all">
+
+<sub>Banner rendered with three.js and anime.js · source in <a href="hero-scene/scene.html">hero-scene</a></sub>
+
+## Now
+
+- shipping **Astro** and **CollabU** with friends
+- learning Japanese (JLPT N5)
+- hunting good first issues in open source
 
 ## Selected projects
 
@@ -42,15 +50,17 @@ I'm a curious kid who builds AI tools, web worlds and small open-source fixes. R
 </ul>
 </details>
 
+## GitHub analytics
+
+![3D neon bar chart of my commits per month and the languages I build in](assets/stats-3d.gif)
+
+<sub>Rendered with three.js and anime.js · source in <a href="stats-scene/scene.html">stats-scene</a></sub>
+
 ## Late-night build sessions
 
 ![Animated 3D desk at night with a glowing code editor, a mug of steaming chai and a sleeping cat](assets/desk-loop.gif)
 
-<sub>Rendered with three.js and anime.js. Scene source in <a href="desk-scene/scene.html">desk-scene</a>.</sub>
-
-## GitHub analytics
-
-![Animated skyline of my commits per month and the languages I build in](assets/stats.svg)
+<sub>Rendered with three.js and anime.js · source in <a href="desk-scene/scene.html">desk-scene</a></sub>
 
 ## Tech stack
 
