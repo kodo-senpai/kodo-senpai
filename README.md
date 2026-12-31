@@ -44,7 +44,9 @@ I'm a curious kid who builds AI tools, web worlds and small open-source fixes. R
 
 ## Late-night build sessions
 
-![Animated pixel-art desk with a glowing monitor, a mug and a sleeping cat](assets/desk.svg)
+![Animated 3D desk at night with a glowing code editor, a mug of steaming chai and a sleeping cat](assets/desk-loop.gif)
+
+<sub>Rendered with three.js and anime.js. Scene source in <a href="desk-scene/scene.html">desk-scene</a>.</sub>
 
 ## GitHub analytics
 
