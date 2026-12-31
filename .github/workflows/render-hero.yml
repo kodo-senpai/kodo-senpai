@@ -3,11 +3,14 @@ name: Render hero drift loop
 on:
   push:
     paths:
-      - 'hero-scene/main.js'
+      - 'hero-scene/**'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: render-hero
 
 jobs:
   render:
@@ -42,4 +45,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/hero-drift.gif
           git commit -m "chore(profile): render hero drift loop gif" || echo "no change"
-          git push
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main || true
+            if git push; then echo "pushed"; break; fi
+            sleep 5
+          done
