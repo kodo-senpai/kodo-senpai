@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="190" viewBox="0 0 620 190" role="img" aria-label="Astro">
+  <defs>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1220"/><stop offset="1" stop-color="#0a0d16"/>
+    </linearGradient>
+    <radialGradient id="g" cx="0" cy="1" r="1">
+      <stop offset="0" stop-color="#c084fc" stop-opacity="0.22"/><stop offset="0.7" stop-color="#c084fc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="1" y="1" width="618" height="188" rx="18" fill="url(#c)" stroke="#c084fc" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect x="1" y="1" width="618" height="188" rx="18" fill="url(#g)"/>
+  <text x="34" y="56" font-family="'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="30" font-weight="800" fill="#f8fafc">Astro</text>
+  <text x="586" y="56" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="20" fill="#c084fc">↗</text>
+  <text x="34" y="90" font-family="'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="17" fill="#cbd5e1"><tspan x="34" dy="0">AI astrology agent with voice, tarot</tspan><tspan x="34" dy="26">readings and Lo Shu numerology.</tspan></text>
+  <text x="34" y="127" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#94a3b8">astro-dtx.pages.dev/app</text>
+  <rect x="34" y="140" width="30" height="26" rx="13" fill="#c084fc" fill-opacity="0.14" stroke="#c084fc" stroke-opacity="0.5"/><text x="49" y="158" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#c084fc">ai</text><rect x="74" y="140" width="96" height="26" rx="13" fill="#c084fc" fill-opacity="0.14" stroke="#c084fc" stroke-opacity="0.5"/><text x="122" y="158" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#c084fc">javascript</text><rect x="180" y="140" width="39" height="26" rx="13" fill="#c084fc" fill-opacity="0.14" stroke="#c084fc" stroke-opacity="0.5"/><text x="200" y="158" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#c084fc">pwa</text>
+</svg>
