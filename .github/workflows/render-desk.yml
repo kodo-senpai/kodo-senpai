@@ -1,0 +1,38 @@
+name: Render desk loop
+
+on:
+  push:
+    paths:
+      - 'desk-scene/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: desk-scene
+        run: |
+          npm install --no-audit --no-fund
+          npx puppeteer browsers install chrome
+      - name: Render frames
+        working-directory: desk-scene
+        run: node render.mjs frames 20 6000 frames
+      - name: Encode gif
+        working-directory: desk-scene
+        run: node encode.mjs frames ../assets/desk-loop.gif 20 1
+      - name: Commit gif
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/desk-loop.gif
+          git commit -m "chore(profile): render late-night desk loop gif" || echo "no change"
+          git push
