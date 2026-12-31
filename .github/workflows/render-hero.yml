@@ -1,0 +1,45 @@
+name: Render hero drift loop
+
+on:
+  push:
+    paths:
+      - 'hero-scene/main.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch fonts
+        working-directory: hero-scene
+        run: |
+          mkdir -p fonts
+          curl -sL -o fonts/Anton-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf
+          curl -sL -o fonts/Orbitron-var.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/orbitron/Orbitron%5Bwght%5D.ttf"
+          curl -sL -o fonts/SpaceGrotesk-var.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
+      - name: Install dependencies
+        working-directory: hero-scene
+        run: |
+          npm install --no-audit --no-fund
+          npx puppeteer browsers install chrome
+      - name: Render frames
+        working-directory: hero-scene
+        run: node render.mjs frames 20 6000 frames
+      - name: Encode gif
+        working-directory: hero-scene
+        run: node encode.mjs frames ../assets/hero-drift.gif 20 0.8
+      - name: Commit gif
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/hero-drift.gif
+          git commit -m "chore(profile): render hero drift loop gif" || echo "no change"
+          git push
