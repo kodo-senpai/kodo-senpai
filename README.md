@@ -58,6 +58,14 @@ I'm a curious kid who builds AI tools, web worlds and small open-source fixes. R
 
 <sub>Rendered with three.js and anime.js · source in <a href="stats-scene/scene.html">stats-scene</a></sub>
 
+## Open source contribution graph
+
+<div align="center">
+  <img src="assets/contrib-3d.gif" width="100%" alt="Animated 3D contribution calendar of my open-source contributions over the last year, rendered with three.js and anime.js">
+</div>
+
+<sub>Refreshes daily from my real contribution data · rendered with three.js and anime.js · source in <a href="contrib-scene/scene.html">contrib-scene</a></sub>
+
 ## Late-night build sessions
 
 ![Animated 3D desk at night with a glowing code editor, a mug of steaming chai and a sleeping cat](assets/desk-loop.gif)
