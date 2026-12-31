@@ -1,0 +1,614 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>late night build session</title>
+<style>
+  html,body{margin:0;background:#070a12;overflow:hidden}
+  canvas{display:block}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "three/addons/": "/node_modules/three/examples/jsm/",
+    "animejs": "/node_modules/animejs/dist/modules/index.js"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { createTimeline } from 'animejs';
+
+const W = 1040, H = 520;
+const LOOP = 6000;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#070a12');
+scene.fog = new THREE.FogExp2('#070a12', 0.11);
+
+const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 30);
+const camBase = new THREE.Vector3(0.10, 1.40, 2.78);
+const camLook = new THREE.Vector3(0.02, 0.99, -0.08);
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/* ---------------- wood texture ---------------- */
+const woodTex = canvasTex(512, 256, (g, w, h) => {
+  g.fillStyle = '#3d2a20'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 140; i++) {
+    const y = Math.random() * h;
+    g.strokeStyle = `rgba(${Math.random() > 0.5 ? '90,58,40' : '32,20,14'},${0.08 + Math.random() * 0.16})`;
+    g.lineWidth = 1 + Math.random() * 2;
+    g.beginPath();
+    g.moveTo(0, y);
+    g.bezierCurveTo(w * 0.3, y + (Math.random() - 0.5) * 10, w * 0.7, y + (Math.random() - 0.5) * 10, w, y + (Math.random() - 0.5) * 4);
+    g.stroke();
+  }
+});
+woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+woodTex.repeat.set(2, 1);
+
+/* ---------------- room ---------------- */
+const wall = new THREE.Mesh(
+  new THREE.PlaneGeometry(8, 5),
+  new THREE.MeshStandardMaterial({ color: '#141a28', roughness: 0.95, metalness: 0 })
+);
+wall.position.set(0, 1.7, -0.78);
+wall.receiveShadow = true;
+scene.add(wall);
+
+const bokehTex = canvasTex(512, 512, (g, w, h) => {
+  const bg = g.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#081026'); bg.addColorStop(0.6, '#121a3a'); bg.addColorStop(1, '#251633');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) {
+    g.fillStyle = 'rgba(255,255,255,0.5)';
+    const r = Math.random() * 1.3;
+    g.beginPath(); g.arc(Math.random() * w, Math.random() * h * 0.45, r, 0, 7); g.fill();
+  }
+  const cols = ['#fb7185', '#fbbf24', '#5eead4', '#93c5fd', '#f9a8d4', '#fde68a'];
+  for (let i = 0; i < 30; i++) {
+    const cx = Math.random() * w, cy = h * 0.5 + Math.random() * h * 0.5;
+    const rad = 12 + Math.random() * 30;
+    const col = cols[(Math.random() * cols.length) | 0];
+    const grd = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    grd.addColorStop(0, col); grd.addColorStop(0.55, col + 'aa'); grd.addColorStop(1, col + '00');
+    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill();
+  }
+});
+const windowFrame = new THREE.Mesh(
+  new THREE.BoxGeometry(1.02, 1.02, 0.05),
+  new THREE.MeshStandardMaterial({ color: '#0b0e17', roughness: 0.6 })
+);
+windowFrame.position.set(0.96, 1.56, -0.755);
+scene.add(windowFrame);
+const windowGlass = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.9, 0.9),
+  new THREE.MeshBasicMaterial({ map: bokehTex })
+);
+windowGlass.position.set(0.96, 1.56, -0.727);
+scene.add(windowGlass);
+const mullionM = new THREE.MeshStandardMaterial({ color: '#0b0e17', roughness: 0.6 });
+const mV = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.9, 0.02), mullionM);
+mV.position.set(0.96, 1.56, -0.722); scene.add(mV);
+const mH = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.035, 0.02), mullionM);
+mH.position.set(0.96, 1.56, -0.722); scene.add(mH);
+
+/* ---------------- desk ---------------- */
+const deskMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.48, metalness: 0.08 });
+const desk = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.06, 1.08), deskMat);
+desk.position.set(0, 0.72, 0);
+desk.receiveShadow = true;
+desk.castShadow = true;
+scene.add(desk);
+const legMat = new THREE.MeshStandardMaterial({ color: '#171c28', roughness: 0.55, metalness: 0.4 });
+for (const [x, z] of [[-1.34, -0.44], [1.34, -0.44], [-1.34, 0.44], [1.34, 0.44]]) {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.69, 0.07), legMat);
+  leg.position.set(x, 0.345, z);
+  scene.add(leg);
+}
+// desk mat under keyboard
+const deskMat2 = new THREE.Mesh(
+  new THREE.BoxGeometry(0.98, 0.008, 0.42),
+  new THREE.MeshStandardMaterial({ color: '#121722', roughness: 0.92 })
+);
+deskMat2.position.set(0.02, 0.754, 0.17);
+deskMat2.receiveShadow = true;
+scene.add(deskMat2);
+
+/* ---------------- monitor ---------------- */
+const monitor = new THREE.Group();
+monitor.position.set(0, 0, -0.24);
+scene.add(monitor);
+const frame = new THREE.Mesh(
+  new THREE.BoxGeometry(1.30, 0.74, 0.045),
+  new THREE.MeshStandardMaterial({ color: '#0c1019', roughness: 0.38, metalness: 0.5 })
+);
+frame.position.set(0, 1.15, 0);
+frame.castShadow = true;
+monitor.add(frame);
+const neck = new THREE.Mesh(
+  new THREE.BoxGeometry(0.09, 0.26, 0.05),
+  new THREE.MeshStandardMaterial({ color: '#141926', roughness: 0.4, metalness: 0.6 })
+);
+neck.position.set(0, 0.92, -0.06);
+monitor.add(neck);
+const base = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.17, 0.19, 0.018, 40),
+  new THREE.MeshStandardMaterial({ color: '#141926', roughness: 0.4, metalness: 0.6 })
+);
+base.position.set(0, 0.759, -0.02);
+monitor.add(base);
+
+/* ---------- screen canvas ---------- */
+const SW = 1024, SH = 576;
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = SW; screenCanvas.height = SH;
+const sg = screenCanvas.getContext('2d');
+const screenTex = new THREE.CanvasTexture(screenCanvas);
+screenTex.colorSpace = THREE.SRGBColorSpace;
+screenTex.generateMipmaps = false;
+screenTex.minFilter = THREE.LinearFilter;
+
+const screen = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.2, 0.675),
+  new THREE.MeshBasicMaterial({ map: screenTex })
+);
+screen.position.set(0, 1.15, 0.024);
+monitor.add(screen);
+
+const codeLines = [
+  [['// astro · late night build', '#5b6b85']],
+  [['import ', '#fb7185'], ['{ createAgent }', '#fde68a'], [' from ', '#fb7185'], ["'./core'", '#5eead4']],
+  [['import ', '#fb7185'], ['{ loShuGrid }', '#fde68a'], [' from ', '#fb7185'], ["'./numerology'", '#5eead4']],
+  [['', '#000']],
+  [['const ', '#fb7185'], ['agent ', '#93c5fd'], ['= ', '#94a3b8'], ['createAgent', '#fde68a'], ['({', '#94a3b8']],
+  [['  voice: ', '#93c5fd'], ["'aria'", '#5eead4'], [',', '#94a3b8']],
+  [['  language: ', '#93c5fd'], ["'hinglish'", '#5eead4'], [',', '#94a3b8']],
+  [['  chart: ', '#93c5fd'], ['await ', '#fb7185'], ['computeChart', '#fde68a'], ['(birth)', '#94a3b8']],
+  [['})', '#94a3b8']],
+  [['', '#000']],
+  [['// fix: empty grid cell should not break', '#5b6b85']],
+  [['if ', '#fb7185'], ['(!cell ', '#94a3b8'], ['|| ', '#fb7185'], ['cell ', '#94a3b8'], ['=== ', '#fb7185'], ['0', '#fbbf24'], [') ', '#94a3b8'], ['return ', '#fb7185'], ['null', '#fbbf24']],
+  [['', '#000']],
+  [['export default ', '#fb7185'], ['agent', '#93c5fd']],
+  [['// todo: add tarot spread, sleep maybe', '#5b6b85']],
+  [['', '#000']],
+  [['$ ', '#5eead4'], ['npm run build', '#e2e8f0']],
+  [['vite v6.0.0 building for production...', '#64748b']],
+  [['✓ ', '#34d399'], ['42 modules transformed.', '#94a3b8']],
+  [['✓ ', '#34d399'], ['built in 1.21s', '#94a3b8']],
+  [['$ ', '#5eead4'], ['git push', '#e2e8f0']],
+  [['→ main is up to date', '#64748b']],
+  [['', '#000']],
+  [['// chai getting cold, code still warm', '#5b6b85']],
+];
+const LH = 30;
+
+function drawScreen(t) {
+  sg.fillStyle = '#080c17'; sg.fillRect(0, 0, SW, SH);
+  // soft glow gradient over editor
+  const gl = sg.createLinearGradient(0, 0, SW, SH);
+  gl.addColorStop(0, 'rgba(94,234,212,0.07)'); gl.addColorStop(0.6, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(251,113,133,0.09)');
+  sg.fillStyle = gl; sg.fillRect(0, 0, SW, SH);
+  // title bar
+  sg.fillStyle = '#0d1324'; sg.fillRect(0, 0, SW, 42);
+  ['#fb7185', '#fbbf24', '#34d399'].forEach((c, i) => {
+    sg.fillStyle = c; sg.beginPath(); sg.arc(26 + i * 24, 21, 7, 0, 7); sg.fill();
+  });
+  sg.fillStyle = '#94a3b8'; sg.font = '600 18px "DejaVu Sans Mono", monospace';
+  sg.fillText('astro — src/agent.js', 110, 27);
+  sg.fillStyle = '#5eead4'; sg.fillText('● live', SW - 96, 27);
+  // sidebar
+  sg.fillStyle = '#0b1020'; sg.fillRect(0, 42, 150, SH - 42);
+  const files = ['src', '  agent.js', '  core.js', '  numerology.js', '  voice.js', 'ui', '  app.js', 'README.md'];
+  sg.font = '17px "DejaVu Sans Mono", monospace';
+  files.forEach((f, i) => {
+    const active = f.trim() === 'agent.js';
+    if (active) { sg.fillStyle = 'rgba(251,113,133,0.16)'; sg.fillRect(0, 62 + i * 34, 150, 32); }
+    sg.fillStyle = active ? '#fda4af' : '#64748b';
+    sg.fillText(f, 16, 84 + i * 34);
+  });
+  // code
+  sg.font = '20px "DejaVu Sans Mono", monospace';
+  const scrollLines = (state.scroll * codeLines.length) % codeLines.length;
+  const startY = 80 - scrollLines * LH;
+  for (let k = 0; k < codeLines.length * 2; k++) {
+    const li = k % codeLines.length;
+    const y = startY + k * LH;
+    if (y < 44 || y > SH + 10) continue;
+    sg.fillStyle = '#3b4a63';
+    sg.fillText(String(li + 1).padStart(2, ' '), 166, y);
+    let x = 214;
+    for (const [txt, col] of codeLines[li]) {
+      sg.fillStyle = col;
+      sg.fillText(txt, x, y);
+      x += sg.measureText(txt).width;
+    }
+  }
+  // typing cursor on the git push line
+  const cy = 80 + (15 - scrollLines) * LH;
+  if (cy > 50 && cy < SH) {
+    const blink = (Math.floor(t / 260) % 2) === 0;
+    if (blink) { sg.fillStyle = '#5eead4'; sg.fillRect(214 + 75, cy - 18, 12, 24); }
+  }
+  // scanline shimmer
+  sg.fillStyle = 'rgba(255,255,255,0.025)';
+  for (let y = 46; y < SH; y += 6) sg.fillRect(0, y, SW, 2);
+  screenTex.needsUpdate = true;
+}
+
+/* ---------------- lights ---------------- */
+scene.add(new THREE.HemisphereLight('#3f4f75', '#1b1310', 0.42));
+
+const screenLightA = new THREE.PointLight('#7ff3e6', 2.3, 3.4, 1.8);
+screenLightA.position.set(-0.28, 1.12, 0.3);
+scene.add(screenLightA);
+const screenLightB = new THREE.PointLight('#fb7185', 1.5, 3.0, 1.8);
+screenLightB.position.set(0.34, 1.12, 0.3);
+scene.add(screenLightB);
+
+/* ---------------- keyboard ---------------- */
+const kb = new THREE.Group();
+kb.position.set(0.0, 0.758, 0.16);
+scene.add(kb);
+const kbBase = new THREE.Mesh(
+  new THREE.BoxGeometry(0.68, 0.024, 0.23),
+  new THREE.MeshStandardMaterial({ color: '#1b2130', roughness: 0.45, metalness: 0.35 })
+);
+kbBase.position.y = 0.012; kbBase.castShadow = true; kb.add(kbBase);
+const cols = 14, rows = 5;
+const keyGeo = new THREE.BoxGeometry(0.038, 0.008, 0.038);
+const keyMat = new THREE.MeshStandardMaterial({ color: '#2c3446', roughness: 0.62, metalness: 0.05 });
+const keys = new THREE.InstancedMesh(keyGeo, keyMat, cols * rows);
+const dummy = new THREE.Object3D();
+const keyPhase = [];
+let ki = 0;
+for (let r = 0; r < rows; r++) {
+  for (let c = 0; c < cols; c++) {
+    dummy.position.set(-0.299 + c * 0.046, 0.028, -0.092 + r * 0.046);
+    dummy.updateMatrix();
+    keys.setMatrixAt(ki, dummy.matrix);
+    keyPhase.push([r, c]);
+    ki++;
+  }
+}
+keys.castShadow = true;
+kb.add(keys);
+const keyColors = new Float32Array(cols * rows * 3);
+
+/* ---------------- mouse ---------------- */
+const mouse = new THREE.Mesh(
+  new THREE.SphereGeometry(0.05, 32, 20),
+  new THREE.MeshStandardMaterial({ color: '#242c3c', roughness: 0.4, metalness: 0.2 })
+);
+mouse.scale.set(0.95, 0.55, 1.45);
+mouse.position.set(0.47, 0.775, 0.19);
+mouse.castShadow = true;
+scene.add(mouse);
+
+/* ---------------- mug + steam ---------------- */
+const mug = new THREE.Group();
+mug.position.set(0.73, 0.75, 0.05);
+scene.add(mug);
+const mugBody = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.058, 0.052, 0.13, 40),
+  new THREE.MeshStandardMaterial({ color: '#d9c3b6', roughness: 0.32, metalness: 0.05 })
+);
+mugBody.position.y = 0.065; mugBody.castShadow = true; mug.add(mugBody);
+const mugBand = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.0595, 0.059, 0.03, 40, 1, true),
+  new THREE.MeshStandardMaterial({ color: '#fb7185', roughness: 0.4 })
+);
+mugBand.position.y = 0.075; mug.add(mugBand);
+const handle = new THREE.Mesh(
+  new THREE.TorusGeometry(0.042, 0.011, 16, 36, Math.PI * 1.25),
+  new THREE.MeshStandardMaterial({ color: '#d9c3b6', roughness: 0.32 })
+);
+handle.position.set(0.062, 0.068, 0);
+handle.rotation.z = -Math.PI * 0.62;
+handle.castShadow = true;
+mug.add(handle);
+const coffee = new THREE.Mesh(
+  new THREE.CircleGeometry(0.049, 32),
+  new THREE.MeshStandardMaterial({ color: '#2a1810', roughness: 0.25 })
+);
+coffee.rotation.x = -Math.PI / 2; coffee.position.y = 0.123; mug.add(coffee);
+
+const steamTex = canvasTex(64, 64, (g) => {
+  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,0.9)'); grd.addColorStop(0.4, 'rgba(255,255,255,0.35)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+});
+const STEAM_N = 26;
+const steams = [];
+for (let i = 0; i < STEAM_N; i++) {
+  const m = new THREE.SpriteMaterial({ map: steamTex, color: '#e6edf7', transparent: true, opacity: 0, depthWrite: false });
+  const s = new THREE.Sprite(m);
+  scene.add(s);
+  steams.push(s);
+}
+
+/* ---------------- sleeping cat ---------------- */
+const cat = new THREE.Group();
+cat.position.set(1.00, 0.75, 0.16);
+cat.rotation.y = 0.28;
+scene.add(cat);
+const catMat = new THREE.MeshStandardMaterial({ color: '#d98a4b', roughness: 0.94 });
+const catLight = new THREE.MeshStandardMaterial({ color: '#f3d2b3', roughness: 0.94 });
+const catDark = new THREE.MeshStandardMaterial({ color: '#a8602c', roughness: 0.94 });
+const catPink = new THREE.MeshStandardMaterial({ color: '#e59a94', roughness: 0.85 });
+const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.1, 40, 28), catMat);
+catBody.scale.set(1.36, 0.9, 1.1);
+catBody.position.set(0.02, 0.09, 0);
+catBody.castShadow = true;
+cat.add(catBody);
+// haunch / back leg hint
+const haunch = new THREE.Mesh(new THREE.SphereGeometry(0.085, 32, 24), catMat);
+haunch.scale.set(1.0, 0.85, 1.15);
+haunch.position.set(0.10, 0.075, -0.02);
+haunch.castShadow = true;
+cat.add(haunch);
+const headG = new THREE.Group();
+headG.position.set(-0.125, 0.098, 0.085);
+headG.rotation.set(0.15, -0.2, -0.12);
+cat.add(headG);
+const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.072, 36, 26), catMat);
+catHead.scale.set(1.05, 0.95, 1.0);
+catHead.castShadow = true;
+headG.add(catHead);
+const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.038, 24, 18), catLight);
+muzzle.scale.set(1.15, 0.78, 0.95);
+muzzle.position.set(-0.012, -0.026, 0.055);
+headG.add(muzzle);
+const nose = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 12), catPink);
+nose.scale.set(1.2, 0.85, 0.8);
+nose.position.set(-0.016, -0.017, 0.09);
+headG.add(nose);
+for (const sgn of [-1, 1]) {
+  // closed eyes as thin dark slits
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 14, 10), new THREE.MeshStandardMaterial({ color: '#3a2312' }));
+  eye.scale.set(1.3, 0.32, 0.6);
+  eye.position.set(-0.026, 0.012, 0.038 + sgn * 0.032);
+  eye.rotation.y = sgn * 0.35;
+  headG.add(eye);
+  // ears
+  const ear = new THREE.Mesh(new THREE.ConeGeometry(0.030, 0.062, 16), catMat);
+  ear.position.set(0.006, 0.070, sgn * 0.040);
+  ear.rotation.x = sgn * 0.30;
+  ear.rotation.z = -0.12;
+  ear.castShadow = true;
+  headG.add(ear);
+  const inner = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.036, 12), catPink);
+  inner.position.set(-0.006, 0.064, sgn * 0.038);
+  inner.rotation.copy(ear.rotation);
+  headG.add(inner);
+}
+// tail curling around the front
+const tailCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.13, 0.02, 0.05), new THREE.Vector3(0.16, 0.016, -0.03),
+  new THREE.Vector3(0.08, 0.016, -0.105), new THREE.Vector3(-0.04, 0.016, -0.095),
+  new THREE.Vector3(-0.09, 0.016, -0.03),
+]);
+const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 40, 0.021, 12, false), catDark);
+tail.castShadow = true;
+cat.add(tail);
+
+/* ---------------- desk lamp ---------------- */
+const lamp = new THREE.Group();
+lamp.position.set(-0.82, 0.75, -0.08);
+scene.add(lamp);
+const lampMat = new THREE.MeshStandardMaterial({ color: '#232a3a', roughness: 0.35, metalness: 0.65 });
+const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.022, 36), lampMat);
+lampBase.position.y = 0.011; lamp.add(lampBase);
+const arm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.42, 16), lampMat);
+arm1.position.set(-0.02, 0.22, -0.03); arm1.rotation.z = 0.16; arm1.rotation.x = -0.1; lamp.add(arm1);
+const arm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 16), lampMat);
+arm2.position.set(0.045, 0.42, 0.09); arm2.rotation.z = -1.05; arm2.rotation.x = -0.38; lamp.add(arm2);
+const shade = new THREE.Mesh(
+  new THREE.ConeGeometry(0.095, 0.14, 36, 1, true),
+  new THREE.MeshStandardMaterial({ color: '#fb7185', roughness: 0.5, metalness: 0.25, side: THREE.DoubleSide })
+);
+shade.position.set(0.185, 0.36, 0.19);
+shade.rotation.z = -0.5; shade.rotation.x = 0.28;
+lamp.add(shade);
+const bulbMat = new THREE.MeshBasicMaterial({ color: '#ffe2b0' });
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.026, 20, 16), bulbMat);
+bulb.position.set(0.20, 0.335, 0.20);
+lamp.add(bulb);
+const lampLight = new THREE.PointLight('#ffb45c', 1.25, 2.4, 1.8);
+lampLight.position.set(0.20, 0.315, 0.20);
+lamp.add(lampLight);
+
+/* ---------------- book stack ---------------- */
+const books = new THREE.Group();
+books.position.set(-0.40, 0.752, 0.02);
+scene.add(books);
+const bookDefs = [
+  [0.26, 0.040, 0.19, '#8e3f4c', 0.10, 0.020],
+  [0.24, 0.034, 0.175, '#2f5f6e', -0.16, 0.057],
+  [0.21, 0.030, 0.155, '#c08a3e', 0.06, 0.089],
+];
+for (const [bw, bh, bd, col, ry, y] of bookDefs) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(bw, bh, bd),
+    new THREE.MeshStandardMaterial({ color: col, roughness: 0.78 })
+  );
+  m.position.y = y; m.rotation.y = ry;
+  m.castShadow = true; m.receiveShadow = true;
+  books.add(m);
+  // page block
+  const pages = new THREE.Mesh(
+    new THREE.BoxGeometry(bw * 0.96, bh * 0.7, bd * 0.94),
+    new THREE.MeshStandardMaterial({ color: '#bfae95', roughness: 0.9 })
+  );
+  pages.position.set(0.008, y, 0); pages.rotation.y = ry;
+  books.add(pages);
+}
+
+/* ---------------- dust ---------------- */
+const dustGeo = new THREE.BufferGeometry();
+const DUST_N = 80;
+const dustPos = new Float32Array(DUST_N * 3);
+const dustSeed = [];
+for (let i = 0; i < DUST_N; i++) {
+  dustPos[i * 3] = (Math.random() - 0.5) * 2.6;
+  dustPos[i * 3 + 1] = 0.78 + Math.random() * 0.9;
+  dustPos[i * 3 + 2] = -0.5 + Math.random() * 1.2;
+  dustSeed.push([Math.random() * 6.28, 0.4 + Math.random() * 0.8]);
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  color: '#ffe9d2', size: 0.012, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+}));
+scene.add(dust);
+
+/* ---------------- shadow light ---------------- */
+const windowGlow = new THREE.PointLight('#7b8cff', 1.1, 3.2, 1.8);
+windowGlow.position.set(0.96, 1.5, -0.45);
+scene.add(windowGlow);
+const spot = new THREE.SpotLight('#ffd9a8', 1.8, 4.5, 0.7, 0.6, 1.4);
+spot.position.set(-0.7, 2.1, 1.1);
+spot.target.position.set(0.2, 0.78, 0.05);
+spot.castShadow = true;
+spot.shadow.mapSize.set(1024, 1024);
+spot.shadow.bias = -0.0015;
+spot.shadow.radius = 3;
+scene.add(spot); scene.add(spot.target);
+
+/* ---------------- post ---------------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.36, 0.5, 0.9);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------------- animation timeline ---------------- */
+const state = { scroll: 0, camX: -0.07, camY: 0, camZ: 0, breath: 0, lamp: 0, catEar: 0 };
+const tl = createTimeline({ autoplay: false, defaults: { ease: 'inOutSine' } });
+// camera slow drift
+tl.add(state, { camX: 0.07, camY: 0.022, camZ: -0.05, duration: LOOP / 2 }, 0);
+tl.add(state, { camX: -0.07, camY: 0.0, camZ: 0.0, duration: LOOP / 2 }, LOOP / 2);
+// code scrolling, linear and seamless (content repeats)
+tl.add(state, { scroll: 1, duration: LOOP, ease: 'linear' }, 0);
+// cat breathing, two cycles per loop
+tl.add(state, { breath: 1, duration: LOOP / 4 }, 0);
+tl.add(state, { breath: 0, duration: LOOP / 4 }, LOOP / 4);
+tl.add(state, { breath: 1, duration: LOOP / 4 }, LOOP / 2);
+tl.add(state, { breath: 0, duration: LOOP / 4 }, LOOP * 0.75);
+// lamp flicker
+for (let k = 0; k < 6; k++) {
+  tl.add(state, { lamp: 1, duration: 180 }, k * 1000);
+  tl.add(state, { lamp: 0, duration: 320 }, k * 1000 + 180);
+}
+
+/* ---------------- per-frame render ---------------- */
+window.LOOP = LOOP;
+window.renderAt = function (t) {
+  tl.seek(t);
+  const sec = t / 1000;
+
+  // camera
+  camera.position.set(camBase.x + state.camX, camBase.y + state.camY, camBase.z + state.camZ);
+  camera.lookAt(camLook);
+  camera.rotation.z = Math.sin(sec * 0.4) * 0.004;
+
+  // screen
+  drawScreen(t);
+  screenLightA.intensity = 2.25 + Math.sin(sec * 9.0) * 0.12 + state.lamp * 0.08;
+  screenLightB.intensity = 1.45 + Math.sin(sec * 6.3 + 1) * 0.1;
+  glowPulse();
+
+  // lamp
+  lampLight.intensity = 1.2 + state.lamp * 0.22;
+  bulbMat.color.setHex(state.lamp > 0.5 ? 0xfff0d0 : 0xffe2b0);
+
+  // cat breathing
+  const b = state.breath;
+  catBody.scale.set(1.36, 0.90 + b * 0.075, 1.10 + b * 0.04);
+  haunch.scale.set(1.0, 0.85 + b * 0.06, 1.15);
+  headG.position.y = 0.098 + b * 0.008;
+  tail.rotation.y = Math.sin(sec * 0.9) * 0.02;
+
+  // keyboard: random key glow pulses lit by code
+  for (let i = 0; i < cols * rows; i++) {
+    const [r, c] = keyPhase[i];
+    const wave = Math.max(0, Math.sin(sec * 2.3 + c * 0.55 + r * 0.35));
+    const k = Math.pow(wave, 8) * 0.55;
+    keyColors[i * 3] = 0.35 + k * 0.25;
+    keyColors[i * 3 + 1] = 0.42 + k * 0.95;
+    keyColors[i * 3 + 2] = 0.55 + k * 0.85;
+  }
+  keys.instanceColor = keys.instanceColor || new THREE.InstancedBufferAttribute(new Float32Array(cols * rows * 3), 3);
+  keys.instanceColor.array.set(keyColors);
+  keys.instanceColor.needsUpdate = true;
+  keys.instanceColor = keys.instanceColor;
+
+  // steam
+  for (let i = 0; i < STEAM_N; i++) {
+    const s = steams[i];
+    const phase = ((sec / 3.2) + i / STEAM_N) % 1;
+    const spread = 0.014 + phase * 0.10;
+    s.position.set(
+      0.73 + Math.sin(phase * 5.5 + i * 2.3) * spread + (i % 3 - 1) * 0.018 * phase,
+      0.885 + phase * 0.42,
+      0.05 + Math.cos(phase * 4.2 + i * 1.9) * spread * 0.6
+    );
+    const sc = 0.035 + phase * 0.12;
+    s.scale.set(sc, sc, 1);
+    s.material.opacity = Math.pow(Math.sin(Math.PI * phase), 1.6) * 0.17;
+    s.material.rotation = Math.sin(phase * 4 + i) * 0.5;
+  }
+
+  // dust drift
+  const arr = dustGeo.attributes.position.array;
+  for (let i = 0; i < DUST_N; i++) {
+    const [ph, sp] = dustSeed[i];
+    const base = i * 3;
+    arr[base] += Math.sin(sec * sp + ph) * 0.0007;
+    arr[base + 1] += Math.cos(sec * sp * 0.7 + ph) * 0.0005;
+    arr[base + 2] += Math.sin(sec * sp * 0.5 + ph * 2) * 0.0004;
+  }
+  dustGeo.attributes.position.needsUpdate = true;
+  dust.material.opacity = 0.42 + Math.sin(sec * 1.1) * 0.1;
+
+  // mug steam light reflection subtle pulse
+  mouse.position.y = 0.775 + Math.sin(sec * 1.4) * 0.0008;
+
+  composer.render();
+  return true;
+};
+
+function glowPulse() {
+  bloom.strength = 0.36;
+}
+
+// first frame
+window.renderAt(0);
+window.READY = true;
+</script>
+</body>
+</html>
