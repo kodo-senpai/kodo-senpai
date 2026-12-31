@@ -1,109 +1,62 @@
 <div align="center">
-  <!-- Top Anime Banner -->
-  <img src="./banner.gif" width="100%" alt="Anime Banner" />
-  <br/><br/>
-
-  <!-- Founder @CollabU GIF Spotlight -->
-  <img src="./founder.gif" width="85%" alt="Founder @CollabU" />
-  <br/><br/>
-
-  <!-- Typing Effect -->
-  <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=23&pause=1000&color=FDA4AF&background=090D1600&center=true&vCenter=true&width=700&lines=Hey%2C+I'm+Priyanshu+(kodo-senpai)!+%E2%9C%A8;AI+and+Data+Science+Undergrad;Building+Data+Pipelines%2C+Web+%26+3D+Worlds" alt="Typing SVG" />
-  </a>
-  <br/><br/>
-
-  <!-- Anime Character Counter -->
-  <img src="https://count.getloli.com/@kodo-senpai-collabu?theme=moebooru" alt="Anime Counter" />
+  <img src="assets/hero.svg" width="100%" alt="Priyanshu, kodo-senpai — AI and data science undergrad">
 </div>
 
-<br/>
+# Priyanshu · kodo-senpai
 
-## About Me
+<img align="right" src="assets/kite.svg" width="32%" alt="A kite formed by shimmering particles, no face">
 
-<table>
-  <tr>
-    <td width="66%">
-      <ul>
-        <li><b>Role:</b> founder @CollabU &bull; AI and Data Science Undergrad</li>
-        <li><b>Building:</b> CollabU, Academia, Zephyr AI &amp; The 13th Hour</li>
-        <li><b>Craft:</b> Data pipelines, SQL, interactive 3D web, poetry &amp; visuals</li>
-        <li><b>Study Quest:</b> Japanese (JLPT N5) &amp; clean engineering</li>
-        <li><b>Portfolio:</b> <a href="https://kodo-senpai.github.io/port.folio/">kodo-senpai.github.io/port.folio</a></li>
-      </ul>
-    </td>
-    <td width="34%" align="center">
-      <img src="./mascot.gif" width="165" alt="Mascot" />
-      <br/>
-      <sub><i>Late-night code guardian</i></sub>
-    </td>
-  </tr>
-</table>
+**AI & data science undergrad · builder**
 
-<br/>
+I'm a curious kid who builds AI tools, web worlds and small open-source fixes. Right now I study AI and data science, build products with friends and keep shipping.
 
-## Cute Anime Lineup
+- **Founder** · [CollabU](https://collabu-orpin.vercel.app), a cross-college student collaboration platform
+- **AI products** · [Astro](https://astro-dtx.pages.dev/app/), an astrology agent with voice, tarot and Lo Shu numerology
+- **Web & 3D** · first-person Three.js worlds and browser games
+- **Open source** · fixing bugs and shipping reviewed pull requests in Python repos
+
+[kodo-senpai.github.io/port.folio ↗](https://kodo-senpai.github.io/port.folio/) · [CollabU ↗](https://collabu-orpin.vercel.app)
+
+<br clear="all">
+
+## Selected projects
+
+<p align="center">
+  <a href="https://collabu-orpin.vercel.app"><img width="49%" src="assets/card-collabu.svg" alt="Open CollabU — cross-college student collaboration and teammate matching platform"></a>
+</p>
+
+<p align="center">
+  <a href="https://astro-dtx.pages.dev/app/"><img width="49%" src="assets/card-astro.svg" alt="Open Astro — AI astrology agent with voice, tarot and Lo Shu numerology"></a>
+  <a href="https://github.com/kodo-senpai/The_13th_hour"><img width="49%" src="assets/card-13th.svg" alt="View The 13th Hour — first-person browser experience with React, TypeScript and Three.js"></a>
+</p>
+
+<details>
+<summary><strong>More projects</strong></summary>
+
+<ul>
+  <li><a href="https://github.com/kodo-senpai/patang-battle"><strong>Patang Battle</strong></a> — real-time multiplayer kite-flying web game.</li>
+  <li><a href="https://github.com/kodo-senpai/zephyr-ai"><strong>Zephyr AI</strong></a> — weather analytics and forecasting dashboard.</li>
+  <li><a href="https://github.com/kodo-senpai/shiori"><strong>Shiori</strong></a> — single-file Japanese Zen-themed library for stories, poems and notes.</li>
+  <li><a href="https://github.com/kodo-senpai/academia"><strong>Academia</strong></a> — attendance tracker and bunk calculator backed by Supabase.</li>
+  <li><a href="https://github.com/kodo-senpai/churn-under-uncertainty"><strong>churn-under-uncertainty</strong></a> — cost-aware conformal prediction for customer churn.</li>
+</ul>
+</details>
+
+## Late-night build sessions
+
+![Animated pixel-art desk with a glowing monitor, a mug and a sleeping cat](assets/desk.svg)
+
+## GitHub analytics
+
+![Animated skyline of my commits per month and the languages I build in](assets/stats.svg)
+
+## Tech stack
 
 <div align="center">
-  <table>
-    <tr>
-      <td align="center" width="33%">
-        <img src="./chibi-1.gif" width="135" alt="Chibi 1" />
-        <br/>
-        <b>Chibi Mode</b>
-      </td>
-      <td align="center" width="34%">
-        <img src="./cute-cat.gif" width="135" alt="Cute Cat" />
-        <br/>
-        <b>Nyaa~ Energy</b>
-      </td>
-      <td align="center" width="33%">
-        <img src="./chibi-2.gif" width="135" alt="Chibi 2" />
-        <br/>
-        <b>Vibe Check</b>
-      </td>
-    </tr>
-  </table>
+  <img src="https://skillicons.dev/icons?i=python,java,c,cs,js,ts,html,css,react,vite,threejs,supabase,git,github,vscode,linux&perline=8" alt="Tech stack">
 </div>
 
-<br/>
-
-## Stats &amp; Anime Frame
-
-<table>
-  <tr>
-    <td width="62%" align="center">
-      <img src="https://github-readme-stats.vercel.app/api?username=kodo-senpai&show_icons=true&theme=radical&bg_color=090d16&border_color=881337&title_color=fda4af&icon_color=fb7185&text_color=f8fafc&hide_border=false" width="100%" alt="GitHub Stats" />
-      <br/><br/>
-      <img src="https://github-readme-streak-stats.herokuapp.com/?user=kodo-senpai&theme=radical&background=090d16&border=881337&ring=fda4af&fire=fb7185&currStreakLabel=fda4af&sideNums=f8fafc&sideLabels=e2e8f0&dates=94a3b8&hide_border=false" width="100%" alt="GitHub Streak" />
-    </td>
-    <td width="38%" align="center">
-      <img src="./side-char.gif" width="235" alt="Side Character" />
-    </td>
-  </tr>
-</table>
-
-<br/>
-
-## Tech Stack
-
 <div align="center">
-  <img src="https://skillicons.dev/icons?i=python,java,c,cs,js,ts,html,css,react,vite,supabase,git,github,vscode,linux&perline=5" alt="Tech Stack" />
-</div>
-
-<br/>
-
-## Featured Projects
-
-* **[CollabU](https://collabu-orpin.vercel.app)** — Cross-college student collaboration &amp; teammate matching platform
-* **[Academia](https://github.com/kodo-senpai/academia)** — Attendance tracker and bunk calculator web app backed by Supabase
-* **[Shiori](https://github.com/kodo-senpai/shiori)** — Single-file Japanese Zen-themed digital library for stories, poems &amp; notes
-* **[Zephyr AI](https://github.com/kodo-senpai/zephyr-ai)** — Weather analytics &amp; forecasting dashboard
-* **[The 13th Hour](https://github.com/kodo-senpai/The_13th_hour)** — First-person browser experience built with React, TypeScript &amp; Three.js
-* **[Patang Battle](https://github.com/kodo-senpai/patang-battle)** — Real-time multiplayer kite-flying web game
-
-<br/>
-
-<div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:090d16,50:9f1239,100:090d16&height=125&section=footer&animation=twinkling" width="100%" alt="Footer Wave" />
+  <br>
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:090d16,50:9f1239,100:090d16&height=110&section=footer&animation=twinkling" width="100%" alt="">
 </div>
