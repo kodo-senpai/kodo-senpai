@@ -1,0 +1,240 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>public activity · 3d</title>
+<style>
+  @font-face { font-family: 'Orbitron'; src: url('/fonts/Orbitron-var.ttf') format('truetype'); }
+  @font-face { font-family: 'SpaceGrotesk'; src: url('/fonts/SpaceGrotesk-var.ttf') format('truetype'); }
+  @font-face { font-family: 'Anton'; src: url('/fonts/Anton-Regular.ttf') format('truetype'); }
+  html,body{margin:0;background:#05070f;overflow:hidden;width:1040px;height:440px}
+  canvas{display:block;position:absolute;left:0;top:0}
+  #hud{position:absolute;left:0;top:0;width:1040px;height:440px;pointer-events:none;font-family:'SpaceGrotesk',sans-serif;color:#e2e8f0}
+  .title{position:absolute;top:20px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:3px;color:#fda4af;text-transform:uppercase;opacity:.9}
+  .big{position:absolute;top:38px;font-family:'Anton',sans-serif;font-size:28px;letter-spacing:.5px;color:#f8fafc}
+  .sub{position:absolute;top:74px;font-size:13px;color:#94a3b8}
+  .lbl{position:absolute;left:0;top:0;text-align:center;font-size:11px;color:#f8fafc;white-space:nowrap;font-weight:600;background:rgba(6,8,16,.72);border:1px solid rgba(148,163,184,.22);border-radius:8px;padding:3px 8px 4px;line-height:1.1}
+  .lbl small{display:block;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.6px;color:#94a3b8;font-weight:400;margin-top:1px}
+  .lbl b{font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:.5px}
+  .chip{position:absolute;display:flex;align-items:center;gap:8px;font-size:12px;color:#cbd5e1}
+  .chip i{width:9px;height:9px;border-radius:2px;display:inline-block}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "three/addons/": "/node_modules/three/examples/jsm/",
+    "animejs": "/node_modules/animejs/dist/modules/index.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud" style="text-align:right">
+  <div class="title" style="left:44px;text-align:left">public activity</div>
+  <div class="big" style="left:44px;text-align:left">144 commits · 19 repos</div>
+  <div class="sub" style="left:44px;text-align:left">commits per month</div>
+  <div class="title" style="right:44px">languages</div>
+  <div class="big" style="right:44px">what I build in</div>
+  <div class="sub" style="right:44px">commits by language</div>
+  <div id="labels"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { createTimeline } from 'animejs';
+
+const W = 1040, H = 440, LOOP = 6000, TAU = Math.PI * 2;
+await Promise.all([document.fonts.load('800 40px Orbitron'), document.fonts.load('700 40px SpaceGrotesk'), document.fonts.load('400 100px Anton')]);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.domElement.style.position = 'absolute';
+document.body.insertBefore(renderer.domElement, document.getElementById('hud'));
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2('#05070f', 0.028);
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 80);
+
+/* env for glossy bars */
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.background = new THREE.Color('#06070f');
+function p(hex, k, w, h, pos, rot) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide })); m.material.color.multiplyScalar(k); m.position.set(...pos); m.rotation.set(...rot); envScene.add(m); }
+p('#ffffff', 7, 12, 2, [0, 9, 0], [Math.PI / 2, 0, 0]);
+p('#ff2d6f', 5, 12, 3, [-8, 3, 2], [0, Math.PI / 2, 0]);
+p('#25d3ff', 5, 12, 3, [8, 3, 2], [0, -Math.PI / 2, 0]);
+p('#ffb066', 4, 12, 2.5, [0, 4, -9], [0, 0, 0]);
+scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+
+/* background canvas */
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const rnd = (seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; })(7);
+const bgTex = canvasTex(1024, 512, (g, w, h) => {
+  const grd = g.createLinearGradient(0, 0, 0, h);
+  grd.addColorStop(0, '#05070f'); grd.addColorStop(0.6, '#0a0d1c'); grd.addColorStop(1, '#140a16');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * w, y = rnd() * h * 0.75, r = 2 + rnd() * 26;
+    const col = ['#fb7185', '#fbbf24', '#5eead4', '#93c5fd', '#a78bfa'][(rnd() * 5) | 0];
+    const gg = g.createRadialGradient(x, y, 0, x, y, r);
+    gg.addColorStop(0, col + '55'); gg.addColorStop(1, col + '00');
+    g.fillStyle = gg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+});
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(60, 26), new THREE.MeshBasicMaterial({ map: bgTex, fog: false, toneMapped: false, color: new THREE.Color(0.5, 0.5, 0.58) })).translateZ(-16).translateY(5));
+
+/* floor */
+const reflector = new Reflector(new THREE.PlaneGeometry(60, 60), { clipBias: 0.003, textureWidth: 1024, textureHeight: 512, color: 0x3a4054 });
+reflector.rotation.x = -Math.PI / 2; scene.add(reflector);
+const floorTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = 'rgba(6,8,14,0.8)'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(120,140,190,0.16)'; g.lineWidth = 1;
+  for (let i = 0; i <= 512; i += 64) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke();
+    g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke();
+  }
+});
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(5, 5);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, opacity: 0.86, depthWrite: false }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = 0.004; scene.add(floor);
+
+scene.add(new THREE.HemisphereLight('#4a5a8a', '#0a0a10', 0.5));
+const key = new THREE.DirectionalLight('#ffffff', 1.4); key.position.set(-3, 8, 7); scene.add(key);
+const rim = new THREE.DirectionalLight('#ff5c8a', 1.2); rim.position.set(6, 4, -6); scene.add(rim);
+
+/* bars */
+const months = [
+  { label: 'JUN', v: 6, col: '#a78bfa' },
+  { label: 'SEP', v: 28, col: '#60a5fa' },
+  { label: 'OCT', v: 4, col: '#5eead4' },
+  { label: 'NOV', v: 63, col: '#fbbf24' },
+  { label: 'DEC', v: 43, col: '#fb7185' }
+];
+const langs = [
+  { label: 'HTML', v: 79, col: '#fb7185' },
+  { label: 'JS', v: 33, col: '#fbbf24' },
+  { label: 'TS', v: 12, col: '#38bdf8' },
+  { label: 'PY', v: 8, col: '#34d399' }
+];
+const barGeo = new THREE.BoxGeometry(0.46, 1, 0.46);
+const capGeo = new THREE.BoxGeometry(0.5, 0.05, 0.5);
+const bars = [];
+function addBar(def, x, z, maxH, maxV, idx) {
+  const h = Math.max(0.1, (def.v / maxV) * maxH);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: def.col, metalness: 0.35, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08,
+    emissive: new THREE.Color(def.col), emissiveIntensity: 0.42, envMapIntensity: 1.5
+  });
+  const col = new THREE.Color(def.col);
+  const m = new THREE.Mesh(barGeo, mat);
+  m.scale.y = h; m.position.set(x, h / 2, z);
+  scene.add(m);
+  const cap = new THREE.Mesh(capGeo, new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(2.4), toneMapped: false, fog: false }));
+  cap.position.set(x, h + 0.025, z);
+  scene.add(cap);
+  // pedestal ring under bar
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.013, 8, 40), new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.4), toneMapped: false, fog: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.02, z); scene.add(ring);
+  // DOM label
+  const el = document.createElement('div');
+  el.className = 'lbl';
+  el.innerHTML = `<b>${def.v}</b><small>${def.label}</small>`;
+  document.getElementById('labels').appendChild(el);
+  bars.push({ mesh: m, cap, ring, el, baseH: h, x, z, i: idx, col });
+}
+months.forEach((d, i) => addBar(d, -3.55 + i * 0.8, 0.1, 2.4, 63, i));
+langs.forEach((d, i) => addBar(d, 1.05 + i * 0.8, 0.1, 2.4, 79, i + 5));
+
+/* legend chips */
+langs.forEach((d, i) => {
+  const el = document.createElement('div');
+  el.className = 'chip';
+  el.style.right = '44px'; el.style.bottom = (20 + (langs.length - 1 - i) * 22) + 'px';
+  el.innerHTML = `<i style="background:${d.col}"></i>${d.label} <span style="color:#64748b">${d.v}</span>`;
+  document.getElementById('hud').appendChild(el);
+});
+
+/* floating motes */
+const moteGeo = new THREE.BufferGeometry();
+const NM = 60, mp = new Float32Array(NM * 3), ms = [];
+for (let i = 0; i < NM; i++) { ms.push({ x: (rnd() - 0.5) * 12, y: rnd() * 4, z: (rnd() - 0.5) * 8, ph: rnd(), sp: 0.4 + rnd() }); }
+moteGeo.setAttribute('position', new THREE.BufferAttribute(mp, 3));
+const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: '#ffc2d4', size: 0.05, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(motes);
+
+/* post */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.3, 0.5, 0.82);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* anime timeline */
+const state = { sway: -1, wave: 0, glow: 0 };
+const tl = createTimeline({ autoplay: false, defaults: { ease: 'inOutSine' } });
+tl.add(state, { sway: 1, duration: LOOP / 2 }, 0);
+tl.add(state, { sway: -1, duration: LOOP / 2 }, LOOP / 2);
+tl.add(state, { wave: 1, duration: LOOP, ease: 'linear' }, 0);
+tl.add(state, { glow: 1, duration: LOOP / 2 }, 0);
+tl.add(state, { glow: 0, duration: LOOP / 2 }, LOOP / 2);
+
+const v3 = new THREE.Vector3();
+const camBase = new THREE.Vector3(0, 3.6, 13.4);
+const camLook = new THREE.Vector3(0, 1.28, 0);
+const labelBox = document.getElementById('labels');
+
+window.LOOP = LOOP;
+window.renderAt = function (t) {
+  tl.seek(t);
+  const u = t / LOOP, th = TAU * u;
+
+  camera.position.set(camBase.x + state.sway * 1.15 + Math.sin(th) * 0.1, camBase.y + Math.sin(th * 2) * 0.08, camBase.z - Math.abs(state.sway) * 0.25);
+  camera.lookAt(camLook.x + state.sway * 0.25, camLook.y, camLook.z);
+  camera.updateMatrixWorld();
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  camera.rotation.z = Math.sin(th) * 0.006;
+
+  for (const b of bars) {
+    const ripple = 1 + 0.05 * Math.sin(state.wave * TAU * 2 - b.i * 0.72);
+    const h = b.baseH * ripple;
+    b.mesh.scale.y = h; b.mesh.position.y = h / 2;
+    b.cap.position.y = h + 0.025;
+    const pulse = 0.5 + 0.5 * Math.sin(state.wave * TAU * 2 - b.i * 0.72);
+    b.mesh.material.emissiveIntensity = 0.32 + pulse * 0.45 + state.glow * 0.12;
+    b.cap.material.color.copy(b.col).multiplyScalar(1.9 + pulse * 1.5);
+    b.ring.scale.setScalar(1 + pulse * 0.07);
+    b.ring.material.color.copy(b.col).multiplyScalar(1.1 + pulse * 1.1);
+    // label projection
+    v3.set(b.x, h + 0.42, b.z).project(camera);
+    const px = (v3.x * 0.5 + 0.5) * W, py = (-v3.y * 0.5 + 0.5) * H;
+    b.el.style.transform = `translate(-50%,-100%) translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
+    b.el.style.borderColor = b.col;
+    b.el.style.opacity = (0.82 + pulse * 0.18).toFixed(2);
+  }
+
+  const arr = moteGeo.attributes.position.array;
+  for (let i = 0; i < NM; i++) {
+    const d = ms[i];
+    arr[i * 3] = d.x + Math.sin(th + d.ph * TAU) * 0.35;
+    arr[i * 3 + 1] = (d.y + u * (1 + d.sp)) % 4.2;
+    arr[i * 3 + 2] = d.z + Math.cos(th + d.ph * TAU) * 0.35;
+  }
+  moteGeo.attributes.position.needsUpdate = true;
+  motes.material.opacity = 0.45 + Math.sin(th) * 0.15;
+
+  bloom.strength = 0.26 + state.glow * 0.1;
+  composer.render();
+  return true;
+};
+window.renderAt(0);
+window.READY = true;
+</script>
+</body>
+</html>
