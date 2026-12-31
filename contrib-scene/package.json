@@ -1,0 +1,13 @@
+{
+  "name": "contrib-scene",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "animejs": "^5.1.0",
+    "gifenc": "^1.0.3",
+    "pngjs": "^7.0.0",
+    "puppeteer": "^26.3.0",
+    "three": "^0.188.0"
+  }
+}
