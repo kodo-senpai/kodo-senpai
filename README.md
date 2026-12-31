@@ -30,13 +30,15 @@ I'm a curious kid who builds AI tools, web worlds and small open-source fixes. R
 ## Selected projects
 
 <p align="center">
-  <a href="https://collabu-orpin.vercel.app"><img width="49%" src="assets/card-collabu.svg" alt="Open CollabU — cross-college student collaboration and teammate matching platform"></a>
+  <a href="https://collabu-orpin.vercel.app"><img width="62%" src="assets/card-collabu.gif" alt="Open CollabU — cross-college student collaboration and teammate matching platform"></a>
 </p>
 
 <p align="center">
-  <a href="https://astro-dtx.pages.dev/app/"><img width="49%" src="assets/card-astro.svg" alt="Open Astro — AI astrology agent with voice, tarot and Lo Shu numerology"></a>
-  <a href="https://github.com/kodo-senpai/The_13th_hour"><img width="49%" src="assets/card-13th.svg" alt="View The 13th Hour — first-person browser experience with React, TypeScript and Three.js"></a>
+  <a href="https://astro-dtx.pages.dev/app/"><img width="49%" src="assets/card-astro.gif" alt="Open Astro — AI astrology agent with voice, tarot and Lo Shu numerology"></a>
+  <a href="https://github.com/kodo-senpai/The_13th_hour"><img width="49%" src="assets/card-13th.gif" alt="View The 13th Hour — first-person browser experience with React, TypeScript and Three.js"></a>
 </p>
+
+<sub>3D holographic cards rendered with three.js and anime.js · source in <a href="cards-scene/scene.html">cards-scene</a></sub>
 
 <details>
 <summary><strong>More projects</strong></summary>
